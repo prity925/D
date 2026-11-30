@@ -1,0 +1,31 @@
+name: scan-ttf
+on:
+  workflow_dispatch:
+    inputs:
+      h1:
+        description: 'h1 list, comma separated'
+        default: '0.015,0.018,0.022'
+      seeds:
+        description: 'seeds per h1'
+        default: '200'
+      steps:
+        description: 'step budget'
+        default: '3500'
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: install
+        run: pip install numpy
+      - name: scan
+        run: python scripts/scan_ttf.py --h1 "${{ inputs.h1 }}" --seeds ${{ inputs.seeds }} --steps ${{ inputs.steps }} --workers 4 --out ttf.csv
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttf
+          path: ttf.csv
