@@ -56,6 +56,7 @@ class AgentConfig:
 class SimulationConfig:
     seed: int = 7
     max_action_steps: int = 10000
+    record_history: bool = True
     snapshot_interval: int = 100
 
 @dataclass(slots=True)

@@ -168,6 +168,13 @@ def _handle_wait(*, action: PlannedAction, environment: DynamicEnvironment, agen
     _complete_action(action=action, action_start_step=action_start_step, comparison=comparison, environment=environment, agent=agent, agent_config=agent_config, coupling=coupling, simulation=simulation_config, history=history, snapshots=snapshots, capture_snapshots=capture_snapshots)
     return True
 
+class _NullHistory:
+    """扫描模式下的占位历史：丢弃所有写入，省掉每步构造 35 个字段的开销。"""
+    def append(self, *args, **kwargs) -> None:
+        return None
+    def __len__(self) -> int:
+        return 0
+
 def run_simulation(*, environment_config: EnvironmentConfig, agent_config: AgentConfig, coupling_config: CouplingConfig | None = None, simulation_config: SimulationConfig, capture_snapshots: bool = True) -> SimulationResult:
     coupling = coupling_config or CouplingConfig()
     seed_sequence = np.random.SeedSequence(simulation_config.seed)
@@ -175,7 +182,7 @@ def run_simulation(*, environment_config: EnvironmentConfig, agent_config: Agent
     environment = DynamicEnvironment(environment_config, np.random.default_rng(environment_seed))
     agent = ConstrainedAgent(agent_config, (environment.rows, environment.cols), np.random.default_rng(agent_seed), initial_mine_ratio_a1=environment.initial_mine_ratio_a1)
 
-    history: list[dict[str, Any]] = []
+    history: list[dict[str, Any]] = [] if simulation_config.record_history else _NullHistory()  # type: ignore[assignment]
     snapshots: list[dict[str, Any]] = []
     if capture_snapshots:
         snapshots.append(_capture_snapshot(action="initial", environment=environment, agent=agent, coupling=coupling))
@@ -184,6 +191,7 @@ def run_simulation(*, environment_config: EnvironmentConfig, agent_config: Agent
 
     error_message: str | None = None
     termination_reason = "max_action_steps"
+    first_disable_step: int | None = None
     try:
         while agent.action_step < simulation_config.max_action_steps:
             agent.update_environment_state(environment.global_average_mutation())
@@ -204,6 +212,8 @@ def run_simulation(*, environment_config: EnvironmentConfig, agent_config: Agent
             else:
                 action_completed = _handle_wait(action=action, environment=environment, agent=agent, agent_config=agent_config, coupling=coupling, simulation_config=simulation_config, comparison=comparison, history=history, snapshots=snapshots, capture_snapshots=capture_snapshots)
                 
+            if first_disable_step is None and not agent.defuse_enabled:
+                first_disable_step = agent.action_step
             if agent.adjudication_succeeded and agent_config.terminate_on_success:
                 termination_reason = "adjudication_success"
                 history.append(_history_row(action=action.action_type, action_target=action.target, action_phase="run_terminated_by_adjudication", comparison=comparison, environment=environment, agent=agent, coupling=coupling))
@@ -225,6 +235,7 @@ def run_simulation(*, environment_config: EnvironmentConfig, agent_config: Agent
 
     summary: dict[str, Any] = {
         "executed_steps": agent.action_step, "action_steps": agent.action_step, "environment_ticks": environment.elapsed_ticks,
+        "first_disable_step": first_disable_step,
         "decision_steps": agent.decision_index, "remaining_budget": max(0, simulation_config.max_action_steps - agent.action_step),
         "termination_reason": termination_reason, "a1": environment.initial_mine_ratio_a1, "a2": environment.initial_number_ratio_a2,
         "a3": environment.mine_ratio(), "initial_number_ratio": environment.initial_number_ratio_a2,
