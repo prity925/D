@@ -1,1 +1,51 @@
-# D
+# Silent Failure of a Bounded Agent in a Changing Environment
+
+A computational study of how a bounded agent — one that can never read the true state
+of its environment — loses the ability to act, and why that loss is invisible from the
+inside.
+
+## What this is
+
+A two-system agent-based model: a 20×20 field whose cells mutate asymmetrically, and
+one agent that estimates the mutation rate from limited probes. The agent's defusal
+cost is `d1 = 0.5 · N · b3² / b4`, and failure is defined as the moment that cost
+crosses a threshold.
+
+Main result: the agent's estimate of the mutation rate runs **3.4–4.0× too high
+regardless of sampling rate**. The bias is structural, not statistical — more probing
+reduces noise, not error. Failure is therefore a first-passage event rather than a
+probability.
+
+Full technical report available on request.
+
+## Roles
+
+- **Research design, theoretical framing, experimental design, analysis:** Xiong Siqi
+- **Code implementation:** developed with the assistance of an engineering PhD student
+  (GitHub: @Noah0932), who reviewed and revised the simulation code.
+
+The independence statement submitted with my university applications refers to the
+research itself — the question, the model, the experiments, and the interpretation —
+not to every line of code. This section exists to make that split visible rather than
+implicit.
+
+## Structure
+
+```
+simulation/    core model
+scans/         parameter-scan scripts
+figures/       generated output
+```
+
+## Reproducing
+
+```bash
+pip install -r requirements.txt
+python scans/run.py --config configs/default.yaml
+```
+
+The same seed produces identical results across independent runs.
+
+## License
+
+MIT
