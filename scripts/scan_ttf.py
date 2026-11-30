@@ -36,7 +36,7 @@ def run_one(task: tuple[float, int, int]) -> tuple[float, int, int, int]:
     )
     first = result["summary"].get("first_disable_step")
     if first is None:
-        return h1, seed, steps, -1
+        return h1, seed, steps, 1
     return h1, seed, int(first), 0
 
 
@@ -63,7 +63,7 @@ def main() -> int:
 
     with open(args.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["h1", "seed", "budget", "first_disable_step"])
+        w.writerow(["h1", "seed", "ttf_or_budget", "censored"])
         for row in sorted(rows):
             w.writerow(row)
     print(f"written {args.out}", flush=True)
