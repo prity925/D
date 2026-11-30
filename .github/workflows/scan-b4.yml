@@ -1,0 +1,28 @@
+name: scan-b4
+on:
+  workflow_dispatch:
+    inputs:
+      d2:
+        description: 'probe interval list'
+        default: '3,5,10,20'
+      seeds:
+        description: 'seeds per d2'
+        default: '30'
+      steps:
+        description: 'step budget'
+        default: '2000'
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy
+      - run: python scripts/scan_b4.py --d2 "${{ inputs.d2 }}" --seeds ${{ inputs.seeds }} --steps ${{ inputs.steps }} --workers 4 --out b4.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b4
+          path: b4.csv
