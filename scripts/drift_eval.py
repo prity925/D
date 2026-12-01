@@ -39,9 +39,11 @@ def ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
 
 
 def group_stats(y: np.ndarray, p: np.ndarray, pred: np.ndarray | None = None) -> dict:
+    multiclass = pred is not None
     if pred is None:
         pred = (p >= 0.5).astype(int)
-    acc = float((pred == y).mean())
+    correct = (pred == y).astype(float)
+    acc = float(correct.mean())
     n = len(y)
     se = math.sqrt(max(acc * (1 - acc), 1e-9) / n)
     return {
@@ -50,8 +52,8 @@ def group_stats(y: np.ndarray, p: np.ndarray, pred: np.ndarray | None = None) ->
         "acc_se": se,
         "mean_conf": float(p.mean()),
         "conf_se": float(p.std(ddof=1) / math.sqrt(n)) if n > 1 else 0.0,
-        "ece": ece(y, p),
-        "brier": float(np.mean((p - y) ** 2)),
+        "ece": ece(y if not multiclass else correct, p),
+        "brier": float(np.mean((p - (y if not multiclass else correct)) ** 2)),
         "gap": float(p.mean() - acc),
     }
 
