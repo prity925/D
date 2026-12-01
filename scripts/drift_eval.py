@@ -38,8 +38,9 @@ def ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
     return float(total)
 
 
-def group_stats(y: np.ndarray, p: np.ndarray) -> dict:
-    pred = (p >= 0.5).astype(int)
+def group_stats(y: np.ndarray, p: np.ndarray, pred: np.ndarray | None = None) -> dict:
+    if pred is None:
+        pred = (p >= 0.5).astype(int)
     acc = float((pred == y).mean())
     n = len(y)
     se = math.sqrt(max(acc * (1 - acc), 1e-9) / n)
@@ -82,6 +83,7 @@ def main() -> int:
     ap.add_argument("--era-col", default="era")
     ap.add_argument("--y-col", default="y")
     ap.add_argument("--prob-col", default="p")
+    ap.add_argument("--pred-col", default="", help="predicted class id; enables multiclass mode")
     ap.add_argument("--sigmas", type=float, default=2.0)
     ap.add_argument("--out", default="drift")
     args = ap.parse_args()
@@ -98,13 +100,15 @@ def main() -> int:
     buckets: dict[str, list[tuple[int, float]]] = {}
     with open(args.csv, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            buckets.setdefault(row[args.era_col], []).append((int(float(row[args.y_col])), float(row[args.prob_col])))
+            pred_val = float(row[args.pred_col]) if args.pred_col else None
+            buckets.setdefault(row[args.era_col], []).append((int(float(row[args.y_col])), float(row[args.prob_col]), pred_val))
 
     keys = sorted(buckets.keys(), key=lambda k: (len(k), k))
     stats = []
     for k in keys:
         arr = np.array(buckets[k], dtype=float)
-        s = group_stats(arr[:, 0], arr[:, 1])
+        preds = arr[:, 2].astype(int) if args.pred_col else None
+        s = group_stats(arr[:, 0], arr[:, 1], preds)
         s["era"] = k
         stats.append(s)
 

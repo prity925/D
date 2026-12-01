@@ -1,0 +1,33 @@
+name: gas-demo
+on:
+  workflow_dispatch:
+    inputs:
+      train_batches:
+        description: 'training batches'
+        default: '1'
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy
+      - name: fetch dataset
+        run: |
+          mkdir -p data/gas
+          curl -sSL -o gas.zip "https://archive.ics.uci.edu/static/public/270/gas+sensor+array+drift+dataset+at+different+concentrations.zip"
+          unzip -q -j gas.zip -d data/gas
+          ls -l data/gas | head
+      - name: predict across batches
+        run: python scripts/gas_adapter.py --data-dir data/gas --train-batches "${{ inputs.train_batches }}" --out gas_pred.csv
+      - name: drift metrics
+        run: python scripts/drift_eval.py --csv gas_pred.csv --era-col era --y-col y --prob-col p --pred-col pred --out gas
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gas-results
+          path: |
+            gas_pred.csv
+            gas_by_era.csv
