@@ -33,15 +33,17 @@ implicit.
 
 ```
 simulation/    core model
-scans/         parameter-scan scripts
-figures/       generated output
+scripts/       parameter-scan scripts (scan_ttf.py, scan_b4.py)
+app.py         interactive Streamlit interface
 ```
 
 ## Reproducing
 
 ```bash
 pip install -r requirements.txt
-python scans/run.py --config configs/default.yaml
+python scripts/scan_ttf.py --out ttf.csv
+python scripts/scan_b4.py --out b4.csv
+streamlit run app.py
 ```
 
 The same seed produces identical results across independent runs.
