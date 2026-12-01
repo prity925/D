@@ -31,3 +31,4 @@ jobs:
           path: |
             gas_pred.csv
             gas_by_era.csv
+            gas_pred_monitors.csv

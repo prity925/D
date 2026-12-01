@@ -37,6 +37,14 @@ def load_batch(path: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return np.array(feats), np.array(labels), np.array(concs)
 
 
+def ks_test(a: np.ndarray, b: np.ndarray) -> float:
+    """两个一维样本的经验分布最大距离（Kolmogorov-Smirnov 统计量）。"""
+    xs = np.sort(np.concatenate([a, b]))
+    ca = np.searchsorted(np.sort(a), xs, side='right') / len(a)
+    cb = np.searchsorted(np.sort(b), xs, side='right') / len(b)
+    return float(np.max(np.abs(ca - cb)))
+
+
 def softmax(z: np.ndarray) -> np.ndarray:
     z = z - z.max(axis=1, keepdims=True)
     e = np.exp(z)
@@ -85,14 +93,19 @@ def main() -> int:
     print(f"trained on batches {sorted(train_ids)} ({len(ytr)} samples)", flush=True)
 
     rows = []
-    print(f"{'era':>4} {'n':>6} {'acc':>7} {'mean_conf':>10}")
+    monitors = []
+    ref = next(X for i, X, _ in batches if i == min(train_ids))
+    print(f"{'era':>4} {'n':>6} {'acc':>7} {'conf':>7} {'ent':>6} {'ks':>6}")
     for i, X, y in batches:
         Xs = (X - mu) / sd
         P = softmax(Xs @ W + b)
         pred = P.argmax(axis=1) + 1
         conf = P.max(axis=1)
         acc = float((pred == y).mean())
-        print(f"{i:>4} {len(y):>6} {acc:>7.3f} {conf.mean():>10.3f}", flush=True)
+        ent = float(np.mean(-(P * np.log(P + 1e-12)).sum(axis=1)))
+        ks = float(np.mean([ks_test(ref[:, j], X[:, j]) for j in range(X.shape[1])]))
+        print(f"{i:>4} {len(y):>6} {acc:>7.3f} {conf.mean():>7.3f} {ent:>6.3f} {ks:>6.3f}", flush=True)
+        monitors.append((i, len(y), acc, float(conf.mean()), ent, ks))
         for yi, pi, ci in zip(y, pred, conf):
             rows.append((i, int(yi), int(pi), float(ci)))
 
@@ -101,6 +114,12 @@ def main() -> int:
         w.writerow(["era", "y", "pred", "p"])
         w.writerows(rows)
     print(f"written {args.out} ({len(rows)} rows)")
+    mon_path = args.out.replace('.csv', '_monitors.csv')
+    with open(mon_path, 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['era', 'n', 'accuracy', 'mean_conf', 'entropy', 'ks_mean'])
+        w.writerows(monitors)
+    print(f"written {mon_path}")
     return 0
 
 
