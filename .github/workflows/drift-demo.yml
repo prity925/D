@@ -1,0 +1,21 @@
+name: drift-demo
+on:
+  workflow_dispatch:
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy
+      - name: self-test on synthetic data
+        run: python scripts/drift_eval.py --synthetic --out demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drift-demo
+          path: |
+            demo_by_era.csv
+            demo_synthetic.csv
