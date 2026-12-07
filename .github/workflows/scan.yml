@@ -14,6 +14,12 @@ on:
       b1:
         description: 'initial state rate b1'
         default: '0.03'
+      c1:
+        description: 'conduction trigger c1'
+        default: '1.5'
+      c2:
+        description: 'conduction probability c2'
+        default: '0.2'
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -26,7 +32,7 @@ jobs:
       - name: install
         run: pip install numpy
       - name: scan
-        run: python scripts/scan_ttf.py --h1 "${{ inputs.h1 }}" --seeds ${{ inputs.seeds }} --steps ${{ inputs.steps }} --b1 "${{ inputs.b1 }}" --workers 4 --out ttf.csv
+        run: python scripts/scan_ttf.py --h1 "${{ inputs.h1 }}" --seeds ${{ inputs.seeds }} --steps ${{ inputs.steps }} --b1 "${{ inputs.b1 }}" --c1 "${{ inputs.c1 }}" --c2 "${{ inputs.c2 }}" --workers 4 --out ttf.csv
       - name: upload
         uses: actions/upload-artifact@v4
         with:
