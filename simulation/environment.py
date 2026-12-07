@@ -163,7 +163,13 @@ class DynamicEnvironment:
 
     def _apply_conduction(self) -> None:
         if not self._conduction_active(): return
-        selection_probability = float(np.clip(self.initial_number_ratio_a2 * self.config.infection_center_c2, 0.0, 1.0))
+        base_probability = self.initial_number_ratio_a2 * self.config.infection_center_c2
+        beta = getattr(self.config, 'conduction_acceleration_beta', 0.0)
+        if beta:
+            threshold = self.initial_number_ratio_a2 * self.config.infection_trigger_c1
+            if threshold > 0:
+                base_probability *= (self.mine_ratio() / threshold) ** beta
+        selection_probability = float(np.clip(base_probability, 0.0, 1.0))
         for row, col in np.argwhere(self.minefield):
             center = (int(row), int(col))
             if self.rng.random() >= selection_probability:

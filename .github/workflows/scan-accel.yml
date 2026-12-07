@@ -1,0 +1,21 @@
+name: scan-accel
+on:
+  workflow_dispatch:
+    inputs:
+      betas: {description: 'acceleration exponents', default: '0,1,2,3'}
+      seeds: {description: 'seeds per beta', default: '100'}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy
+      - name: scan
+        run: python scripts/scan_accel.py --betas "${{ inputs.betas }}" --seeds ${{ inputs.seeds }} --workers 4 --out accel.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: accel
+          path: accel.csv

@@ -11,6 +11,7 @@ class EnvironmentConfig:
     infection_trigger_c1: float = 1.5
     infection_center_c2: float = 0.2
     infection_step_h1: float = 0.015
+    conduction_acceleration_beta: float = 0.0  # 传染概率随雷比例的幂次加速；0 表示关闭
     empty_reveal_min_h2: int = 4
     empty_reveal_max_h2: int = 12
     mutation_feedback_rate: float = 0.2
