@@ -1,0 +1,22 @@
+name: scan-window
+on:
+  workflow_dispatch:
+    inputs:
+      h1: {description: 'driving strengths (extremes included)', default: '0.001,0.015,0.1'}
+      budgets: {description: 'step budgets', default: '2000,5000,10000'}
+      seeds: {description: 'seeds per cell', default: '60'}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy
+      - name: scan
+        run: python scripts/scan_window.py --h1 "${{ inputs.h1 }}" --budgets "${{ inputs.budgets }}" --seeds ${{ inputs.seeds }} --workers 4 --out window.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: window
+          path: window.csv
