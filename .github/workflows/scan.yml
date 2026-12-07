@@ -11,6 +11,9 @@ on:
       steps:
         description: 'step budget'
         default: '3500'
+      b1:
+        description: 'initial state rate b1'
+        default: '0.03'
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -23,7 +26,7 @@ jobs:
       - name: install
         run: pip install numpy
       - name: scan
-        run: python scripts/scan_ttf.py --h1 "${{ inputs.h1 }}" --seeds ${{ inputs.seeds }} --steps ${{ inputs.steps }} --workers 4 --out ttf.csv
+        run: python scripts/scan_ttf.py --h1 "${{ inputs.h1 }}" --seeds ${{ inputs.seeds }} --steps ${{ inputs.steps }} --b1 "${{ inputs.b1 }}" --workers 4 --out ttf.csv
       - name: upload
         uses: actions/upload-artifact@v4
         with:

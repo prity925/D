@@ -1,0 +1,24 @@
+name: robustness
+on:
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy
+      - name: fetch dataset
+        run: |
+          mkdir -p data/gas
+          curl -sSL -o gas.zip "https://archive.ics.uci.edu/static/public/270/gas+sensor+array+drift+dataset+at+different+concentrations.zip"
+          unzip -q -j gas.zip -d data/gas
+      - name: run
+        run: python scripts/robustness_check.py --data-dir data/gas --out robustness.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: robustness
+          path: robustness.csv
