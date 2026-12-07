@@ -139,7 +139,8 @@ class ConstrainedAgentFinal:
     def defuse_cost(self) -> float:
         # 文档：d1 = b3² / b4 * 0.5N（乘 0.5N，不是除），b4 为 B 反推的变异率
         if self.estimated_mutation_b4 <= 0: return float('inf')
-        return max(1.0, 0.5 * self.N * (self.true_b3 ** 2) / self.estimated_mutation_b4)
+        exponent = getattr(self.config, "cost_exponent", 2.0)
+        return max(1.0, 0.5 * self.N * (self.true_b3 ** exponent) / self.estimated_mutation_b4)
 
     def defuse_cost_steps(self) -> int:
         return max(1, int(math.ceil(self.defuse_cost())))

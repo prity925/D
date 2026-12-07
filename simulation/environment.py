@@ -28,6 +28,7 @@ class DynamicEnvironment:
         self.initial_number_ratio_a2 = self.current_number_ratio()
         self.conduction_active_ticks = 0
         self.monotone_violations = 0
+        self.spatial_cv_samples = []
         self.max_drop_b3 = 0.0
         self._last_b3 = float(self.b2.mean())
 
@@ -207,6 +208,10 @@ class DynamicEnvironment:
             self.monotone_violations += 1
             self.max_drop_b3 = max(self.max_drop_b3, self._last_b3 - cur_b3)
         self._last_b3 = cur_b3
+        if self.elapsed_ticks % 25 == 0:
+            m = float(self.b2.mean())
+            if m > 0:
+                self.spatial_cv_samples.append(float(self.b2.std()) / m)
         mutable = ~self.frozen
         previous = self.minefield.copy()
         # 文档：雷格变为其他格的概率 1-b2（变为雷 b2）；其他格变为雷的概率 b2（不变 1-b2）

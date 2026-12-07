@@ -29,6 +29,7 @@ class CouplingConfig:
 
 @dataclass(slots=True)
 class AgentConfig:
+    cost_exponent: float = 2.0  # 拔雷成本对变异率的幂次（默认二次）
     probe_interval_d2: int = 10
     probe_duration_d6: int = 15
     flag_probe_probability_i: float = 0.3

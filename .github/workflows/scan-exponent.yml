@@ -1,0 +1,21 @@
+name: scan-exponent
+on:
+  workflow_dispatch:
+    inputs:
+      exponents: {description: 'cost exponents', default: '1,1.5,2,2.5,3'}
+      seeds: {description: 'seeds per exponent', default: '80'}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy
+      - name: scan
+        run: python scripts/scan_exponent.py --exponents "${{ inputs.exponents }}" --seeds ${{ inputs.seeds }} --workers 4 --out exponent.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exponent
+          path: exponent.csv

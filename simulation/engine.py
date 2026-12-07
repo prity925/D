@@ -235,7 +235,7 @@ def run_simulation(*, environment_config: EnvironmentConfig, agent_config: Agent
 
     summary: dict[str, Any] = {
         "executed_steps": agent.action_step, "action_steps": agent.action_step, "environment_ticks": environment.elapsed_ticks,
-        "first_disable_step": first_disable_step, "conduction_active_ticks": getattr(environment, "conduction_active_ticks", 0), "monotone_violations": getattr(environment, "monotone_violations", 0), "max_drop_b3": getattr(environment, "max_drop_b3", 0.0),
+        "first_disable_step": first_disable_step, "conduction_active_ticks": getattr(environment, "conduction_active_ticks", 0), "monotone_violations": getattr(environment, "monotone_violations", 0), "max_drop_b3": getattr(environment, "max_drop_b3", 0.0), "spatial_cv_mean": float(np.mean(environment.spatial_cv_samples)) if getattr(environment, "spatial_cv_samples", None) else 0.0, "spatial_cv_last": float(environment.spatial_cv_samples[-1]) if getattr(environment, "spatial_cv_samples", None) else 0.0,
         "decision_steps": agent.decision_index, "remaining_budget": max(0, simulation_config.max_action_steps - agent.action_step),
         "termination_reason": termination_reason, "a1": environment.initial_mine_ratio_a1, "a2": environment.initial_number_ratio_a2,
         "a3": environment.mine_ratio(), "initial_number_ratio": environment.initial_number_ratio_a2,
