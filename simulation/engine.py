@@ -168,6 +168,27 @@ def _handle_wait(*, action: PlannedAction, environment: DynamicEnvironment, agen
     _complete_action(action=action, action_start_step=action_start_step, comparison=comparison, environment=environment, agent=agent, agent_config=agent_config, coupling=coupling, simulation=simulation_config, history=history, snapshots=snapshots, capture_snapshots=capture_snapshots)
     return True
 
+def _spatial_stats(environment):
+    import numpy as _np
+    heat = getattr(environment, "heat_defuse", None)
+    if heat is None:
+        return {}
+    cond = getattr(environment, "heat_conduction", None)
+    rev = getattr(environment, "reveal_count", None)
+    total = heat + cond
+    out = {
+        "heat_defuse_total": int(heat.sum()),
+        "heat_conduction_total": int(cond.sum()),
+        "reveal_total": int(rev.sum()),
+        "mine_events": len(getattr(environment, "mine_events", [])),
+    }
+    if total.std() > 0 and rev.std() > 0:
+        out["corr_heat_reveal"] = float(_np.corrcoef(total.flatten(), rev.flatten())[0, 1])
+    else:
+        out["corr_heat_reveal"] = 0.0
+    out["heat_spatial_cv"] = float(total.std() / total.mean()) if total.mean() > 0 else 0.0
+    return out
+
 class _NullHistory:
     """扫描模式下的占位历史：丢弃所有写入，省掉每步构造 35 个字段的开销。"""
     def append(self, *args, **kwargs) -> None:
@@ -235,7 +256,7 @@ def run_simulation(*, environment_config: EnvironmentConfig, agent_config: Agent
 
     summary: dict[str, Any] = {
         "executed_steps": agent.action_step, "action_steps": agent.action_step, "environment_ticks": environment.elapsed_ticks,
-        "first_disable_step": first_disable_step, "conduction_active_ticks": getattr(environment, "conduction_active_ticks", 0), "monotone_violations": getattr(environment, "monotone_violations", 0), "max_drop_b3": getattr(environment, "max_drop_b3", 0.0), "spatial_cv_mean": float(np.mean(environment.spatial_cv_samples)) if getattr(environment, "spatial_cv_samples", None) else 0.0, "spatial_cv_last": float(environment.spatial_cv_samples[-1]) if getattr(environment, "spatial_cv_samples", None) else 0.0,
+        "first_disable_step": first_disable_step, **_spatial_stats(environment), "conduction_active_ticks": getattr(environment, "conduction_active_ticks", 0), "monotone_violations": getattr(environment, "monotone_violations", 0), "max_drop_b3": getattr(environment, "max_drop_b3", 0.0), "spatial_cv_mean": float(np.mean(environment.spatial_cv_samples)) if getattr(environment, "spatial_cv_samples", None) else 0.0, "spatial_cv_last": float(environment.spatial_cv_samples[-1]) if getattr(environment, "spatial_cv_samples", None) else 0.0,
         "decision_steps": agent.decision_index, "remaining_budget": max(0, simulation_config.max_action_steps - agent.action_step),
         "termination_reason": termination_reason, "a1": environment.initial_mine_ratio_a1, "a2": environment.initial_number_ratio_a2,
         "a3": environment.mine_ratio(), "initial_number_ratio": environment.initial_number_ratio_a2,

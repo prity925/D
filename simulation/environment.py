@@ -29,6 +29,10 @@ class DynamicEnvironment:
         self.conduction_active_ticks = 0
         self.monotone_violations = 0
         self.spatial_cv_samples = []
+        self.heat_defuse = np.zeros((self.rows, self.cols))
+        self.heat_conduction = np.zeros((self.rows, self.cols))
+        self.reveal_count = np.zeros((self.rows, self.cols))
+        self.mine_events = []
         self.max_drop_b3 = 0.0
         self._last_b3 = float(self.b2.mean())
 
@@ -120,6 +124,9 @@ class DynamicEnvironment:
             return {"hit_mine": False, "observations": []}
         revealed = [coord]
         hit_mine = bool(self.minefield[coord])
+        self.reveal_count[coord] += 1
+        if hit_mine:
+            self.mine_events.append((int(self.elapsed_ticks), int(coord[0]), int(coord[1])))
         if not hit_mine and self.neighbor_counts[coord] == 0:
             candidates = [n for n in self.neighbors(coord) if not opened[n] and not self.minefield[n]]
             if candidates:
@@ -143,8 +150,13 @@ class DynamicEnvironment:
         for row, col in cells:
             self.frozen[row, col] = False
 
-    def boost_b2_around(self, center: Coord, delta: float) -> None:
+    def boost_b2_around(self, center: Coord, delta: float, source: str = "defuse") -> None:
         row, col = center
+        mask = (slice(max(0,row-1), min(self.rows,row+2)), slice(max(0,col-1), min(self.cols,col+2)))
+        if source == "conduction":
+            self.heat_conduction[mask] += 1
+        else:
+            self.heat_defuse[mask] += 1
         top = max(0, row - 1)
         bottom = min(self.rows, row + 2)
         left = max(0, col - 1)
@@ -197,6 +209,7 @@ class DynamicEnvironment:
                     delta = self.config.infection_step_h1
                 else:
                     delta = -self.config.infection_step_h1
+                self.heat_conduction[coord] += 1
                 self.b2[coord] = np.clip(self.b2[coord] + delta, 0.0, 1.0)
 
     def step(self) -> None:
