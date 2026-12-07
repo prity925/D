@@ -27,6 +27,9 @@ class DynamicEnvironment:
         self.scan_global_state()
         self.initial_number_ratio_a2 = self.current_number_ratio()
         self.conduction_active_ticks = 0
+        self.monotone_violations = 0
+        self.max_drop_b3 = 0.0
+        self._last_b3 = float(self.b2.mean())
 
     @property
     def initial_state_rate_b1(self) -> float:
@@ -199,6 +202,11 @@ class DynamicEnvironment:
         self.elapsed_ticks += 1
         if self._conduction_active():
             self.conduction_active_ticks += 1
+        cur_b3 = float(self.b2.mean())
+        if cur_b3 < self._last_b3 - 1e-12:
+            self.monotone_violations += 1
+            self.max_drop_b3 = max(self.max_drop_b3, self._last_b3 - cur_b3)
+        self._last_b3 = cur_b3
         mutable = ~self.frozen
         previous = self.minefield.copy()
         # 文档：雷格变为其他格的概率 1-b2（变为雷 b2）；其他格变为雷的概率 b2（不变 1-b2）

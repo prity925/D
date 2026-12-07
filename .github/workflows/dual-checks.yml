@@ -1,0 +1,22 @@
+name: dual-checks
+on:
+  workflow_dispatch:
+    inputs:
+      c1: {description: 'c1', default: '0.3'}
+      c2: {description: 'c2', default: '0.2'}
+      seeds: {description: 'seeds per level', default: '30'}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy
+      - name: run
+        run: python scripts/dual_checks.py --c1 "${{ inputs.c1 }}" --c2 "${{ inputs.c2 }}" --seeds ${{ inputs.seeds }} --workers 4 --out dual_checks.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dual-checks
+          path: dual_checks.csv
