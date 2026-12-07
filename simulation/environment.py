@@ -26,6 +26,7 @@ class DynamicEnvironment:
         self.observable_grid = np.zeros((self.rows, self.cols), dtype=int)
         self.scan_global_state()
         self.initial_number_ratio_a2 = self.current_number_ratio()
+        self.conduction_active_ticks = 0
 
     @property
     def initial_state_rate_b1(self) -> float:
@@ -196,6 +197,8 @@ class DynamicEnvironment:
 
     def step(self) -> None:
         self.elapsed_ticks += 1
+        if self._conduction_active():
+            self.conduction_active_ticks += 1
         mutable = ~self.frozen
         previous = self.minefield.copy()
         # 文档：雷格变为其他格的概率 1-b2（变为雷 b2）；其他格变为雷的概率 b2（不变 1-b2）
