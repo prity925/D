@@ -19,7 +19,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gas_adapter import load_batch, softmax, train_softmax  # noqa: E402
+from gas_adapter import load_batch, softmax, train_softmax
+from statutil import bootstrap_metrics  # noqa: E402
 
 
 def fit_and_eval(pool_X, pool_y, X, y, iters):
@@ -33,7 +34,8 @@ def fit_and_eval(pool_X, pool_y, X, y, iters):
     correct = (pred == y).astype(float)
     acc = float(correct.mean())
     ece = float(np.mean(np.abs(conf - correct)))
-    return acc, float(conf.mean()), ece, float(conf.mean() - acc)
+    ci = bootstrap_metrics(y, pred, conf)
+    return acc, float(conf.mean()), ece, float(conf.mean() - acc), ci
 
 
 def main() -> int:
@@ -60,8 +62,8 @@ def main() -> int:
         pool_X = [batches[0][1]]
         pool_y = [batches[0][2]]
         for era, X, y in batches:
-            acc, conf, ece, gap = fit_and_eval(pool_X, pool_y, X, y, args.iters)
-            rows.append((name, era, len(y), acc, conf, ece, gap))
+            acc, conf, ece, gap, ci = fit_and_eval(pool_X, pool_y, X, y, args.iters)
+            rows.append((name, era, len(y), acc, conf, ece, gap, ci))
             n_take = quota(era)
             if n_take == -1:
                 pool_X.append(X)
@@ -73,9 +75,10 @@ def main() -> int:
 
     with open(args.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["strategy", "era", "n", "accuracy", "mean_conf", "ece", "gap"])
+        w.writerow(["strategy", "era", "n", "accuracy", "acc_lo", "acc_hi", "mean_conf", "ece", "gap", "gap_lo", "gap_hi"])
         for r in rows:
-            w.writerow([r[0], r[1], r[2], f"{r[3]:.4f}", f"{r[4]:.4f}", f"{r[5]:.4f}", f"{r[6]:.4f}"])
+            ci = r[7]
+            w.writerow([r[0], r[1], r[2], f"{r[3]:.4f}", f"{ci['acc'][0]:.4f}", f"{ci['acc'][1]:.4f}", f"{r[4]:.4f}", f"{r[5]:.4f}", f"{r[6]:.4f}", f"{ci['gap'][0]:.4f}", f"{ci['gap'][1]:.4f}"])
 
     print(f"{'strategy':>10} {'era':>3} {'acc':>6} {'conf':>6} {'gap':>6}")
     for r in rows:

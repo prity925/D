@@ -24,6 +24,9 @@ import sys
 
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from statutil import bootstrap_metrics
+
 
 def ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
     """期望校准误差：把预测概率分箱，比较箱内平均置信度与真实频率。"""
@@ -112,6 +115,8 @@ def main() -> int:
         preds = arr[:, 2].astype(int) if args.pred_col else None
         s = group_stats(arr[:, 0], arr[:, 1], preds)
         s["era"] = k
+        eff_pred = preds if preds is not None else (arr[:, 1] >= 0.5).astype(int)
+        s["ci"] = bootstrap_metrics(arr[:, 0], eff_pred, arr[:, 1])
         stats.append(s)
 
     base_acc, base_conf = stats[0]["accuracy"], stats[0]["mean_conf"]
@@ -126,10 +131,12 @@ def main() -> int:
     out_csv = f"{args.out}_by_era.csv"
     with open(out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["era", "n", "accuracy", "acc_se", "mean_conf", "conf_se", "ece", "brier", "gap"])
+        w.writerow(["era", "n", "accuracy", "acc_lo", "acc_hi", "mean_conf", "conf_lo", "conf_hi", "ece", "gap", "gap_lo", "gap_hi"])
         for s in stats:
-            w.writerow([s["era"], s["n"], f"{s['accuracy']:.4f}", f"{s['acc_se']:.4f}", f"{s['mean_conf']:.4f}",
-                        f"{s['conf_se']:.4f}", f"{s['ece']:.4f}", f"{s['brier']:.4f}", f"{s['gap']:.4f}"])
+            c = s["ci"]
+            w.writerow([s["era"], s["n"], f"{s['accuracy']:.4f}", f"{c['acc'][0]:.4f}", f"{c['acc'][1]:.4f}",
+                        f"{s['mean_conf']:.4f}", f"{c['conf'][0]:.4f}", f"{c['conf'][1]:.4f}",
+                        f"{s['ece']:.4f}", f"{s['gap']:.4f}", f"{c['gap'][0]:.4f}", f"{c['gap'][1]:.4f}"])
 
     print(f"{'era':>8} {'n':>6} {'acc':>7} {'conf':>7} {'ece':>7} {'gap':>7}")
     for s in stats:
