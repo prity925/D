@@ -1,0 +1,21 @@
+name: scan-deep
+on:
+  workflow_dispatch:
+    inputs:
+      thresholds: {description: 'ability threshold ratios', default: '0.08,0.12,0.20'}
+      seeds: {description: 'seeds per threshold', default: '80'}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy
+      - name: scan
+        run: python scripts/scan_deep.py --thresholds "${{ inputs.thresholds }}" --seeds ${{ inputs.seeds }} --workers 4 --out deep.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deep
+          path: deep.csv

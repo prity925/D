@@ -146,7 +146,7 @@ class ConstrainedAgentFinal:
         return max(1, int(math.ceil(self.defuse_cost())))
 
     def check_lose_defuse_ability(self) -> None:
-        if self.defuse_cost() > self.N * 0.02:
+        if self.defuse_cost() > self.N * getattr(self.config, "ability_threshold_ratio", 0.02):
             if self.defuse_enabled:
                 self.overload_events += 1
                 self.defuse_enabled = False
