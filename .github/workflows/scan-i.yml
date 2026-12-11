@@ -1,0 +1,27 @@
+name: scan-i
+on:
+  workflow_dispatch:
+    inputs:
+      i: {description: 'flag probe probabilities', default: '0,0.1,0.3,0.5,0.7,0.9,1.0'}
+      seeds: {description: 'seeds per i', default: '60'}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy
+      - name: scan
+        run: python scripts/scan_i.py --i "${{ inputs.i }}" --seeds ${{ inputs.seeds }} --workers 4 --out i_scan.csv
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs='${{ toJSON(github.event.inputs) }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: i-scan
+          path: |
+            i_scan.csv
+            provenance.json
