@@ -25,6 +25,10 @@ jobs:
         run: python scripts/gas_adapter.py --data-dir data/gas --train-batches "${{ inputs.train_batches }}" --out gas_pred.csv
       - name: drift metrics
         run: python scripts/drift_eval.py --csv gas_pred.csv --era-col era --y-col y --prob-col p --pred-col pred --out gas
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs="${{ toJSON(github.event.inputs) }}"
       - uses: actions/upload-artifact@v4
         with:
           name: gas-results
@@ -32,3 +36,4 @@ jobs:
             gas_pred.csv
             gas_by_era.csv
             gas_pred_monitors.csv
+            provenance.json

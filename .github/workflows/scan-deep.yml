@@ -15,7 +15,13 @@ jobs:
       - run: pip install numpy
       - name: scan
         run: python scripts/scan_deep.py --thresholds "${{ inputs.thresholds }}" --seeds ${{ inputs.seeds }} --workers 4 --out deep.csv
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs="${{ toJSON(github.event.inputs) }}"
       - uses: actions/upload-artifact@v4
         with:
           name: deep
-          path: deep.csv
+          path: |
+            deep.csv
+            provenance.json

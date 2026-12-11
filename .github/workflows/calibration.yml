@@ -18,7 +18,13 @@ jobs:
           unzip -q -j gas.zip -d data/gas
       - name: experiment
         run: python scripts/calibration_experiment.py --data-dir data/gas --out calibration.csv
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs="${{ toJSON(github.event.inputs) }}"
       - uses: actions/upload-artifact@v4
         with:
           name: calibration
-          path: calibration.csv
+          path: |
+            calibration.csv
+            provenance.json
