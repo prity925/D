@@ -71,6 +71,7 @@ def main() -> int:
     ap.add_argument("--train-batches", default="1")
     ap.add_argument("--out", default="gas_pred.csv")
     ap.add_argument("--iters", type=int, default=400)
+    ap.add_argument("--holdout-frac", type=float, default=0.0)
     args = ap.parse_args()
 
     train_ids = {int(x) for x in args.train_batches.split(",")}
@@ -84,8 +85,18 @@ def main() -> int:
         batches.append((i, X, y))
         print(f"batch{i}: {X.shape[0]} samples", flush=True)
 
-    Xtr = np.vstack([X for i, X, _ in batches if i in train_ids])
-    ytr = np.concatenate([y for i, _, y in batches if i in train_ids])
+    if args.holdout_frac > 0:
+        X1, y1 = batches[0][1], batches[0][2]
+        rng_h = np.random.default_rng(7)
+        perm = rng_h.permutation(len(y1))
+        n_ho = int(len(y1) * args.holdout_frac)
+        ho_idx, tr_idx = perm[:n_ho], perm[n_ho:]
+        Xtr, ytr = X1[tr_idx], y1[tr_idx]
+        holdout_slice = (X1[ho_idx], y1[ho_idx])
+    else:
+        Xtr = np.vstack([X for i, X, _ in batches if i in train_ids])
+        ytr = np.concatenate([y for i, _, y in batches if i in train_ids])
+        holdout_slice = None
     mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0) + 1e-8
     Xtr_s = (Xtr - mu) / sd
 
@@ -94,9 +105,11 @@ def main() -> int:
 
     rows = []
     monitors = []
-    ref = next(X for i, X, _ in batches if i == min(train_ids))
+    ref = Xtr  # 参考分布用训练子集，使第一批次的留出部分也面对同一参照
     print(f"{'era':>4} {'n':>6} {'acc':>7} {'conf':>7} {'ent':>6} {'ks':>6}")
     for i, X, y in batches:
+        if i == 1 and holdout_slice is not None:
+            X, y = holdout_slice
         Xs = (X - mu) / sd
         P = softmax(Xs @ W + b)
         pred = P.argmax(axis=1) + 1

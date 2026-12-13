@@ -22,7 +22,7 @@ jobs:
           unzip -q -j gas.zip -d data/gas
           ls -l data/gas | head
       - name: predict across batches
-        run: python scripts/gas_adapter.py --data-dir data/gas --train-batches "${{ inputs.train_batches }}" --out gas_pred.csv
+        run: python scripts/gas_adapter.py --data-dir data/gas --train-batches "${{ inputs.train_batches }}" --holdout-frac 0.3 --out gas_pred.csv
       - name: drift metrics
         run: python scripts/drift_eval.py --csv gas_pred.csv --era-col era --y-col y --prob-col p --pred-col pred --out gas
       - name: provenance
