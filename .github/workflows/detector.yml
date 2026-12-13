@@ -1,0 +1,30 @@
+name: detector
+on:
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy
+      - name: fetch dataset
+        run: |
+          mkdir -p data/gas
+          python -c "import urllib.request as u; u.urlretrieve('https://archive.ics.uci.edu/static/public/270/gas+sensor+array+drift+dataset+at+different+concentrations.zip', 'gas.zip')"
+          unzip -q -j gas.zip -d data/gas
+      - name: run
+        run: python scripts/detector_experiment.py --data-dir data/gas --block 200 --out detector.csv
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detector
+          path: |
+            detector.csv
+            provenance.json
