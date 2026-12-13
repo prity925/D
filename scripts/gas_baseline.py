@@ -27,7 +27,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default="data/gas")
     ap.add_argument("--holdout", type=float, default=0.3)
-    ap.add_argument("--iters", type=int, default=300)
+    ap.add_argument("--iters", type=int, default=400)
     ap.add_argument("--out", default="gas_baseline.csv")
     args = ap.parse_args()
 
