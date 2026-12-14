@@ -130,8 +130,9 @@ class DynamicEnvironment:
         if not hit_mine and self.neighbor_counts[coord] == 0:
             candidates = [n for n in self.neighbors(coord) if not opened[n] and not self.minefield[n]]
             if candidates:
-                lower = min(self.config.empty_reveal_min_h2, self.config.empty_reveal_max_h2)
-                upper = max(self.config.empty_reveal_min_h2, self.config.empty_reveal_max_h2)
+                total_cells = self.rows * self.cols
+                lower = int(0.01 * total_cells)
+                upper = int(0.03 * total_cells)
                 count = min(len(candidates), int(self.rng.integers(lower, upper + 1)))
                 if count > 0:
                     indices = self.rng.choice(len(candidates), size=count, replace=False)
@@ -176,7 +177,8 @@ class DynamicEnvironment:
         return result
 
     def _conduction_active(self) -> bool:
-        return self.mine_ratio() > (self.initial_number_ratio_a2 * self.config.infection_trigger_c1)
+        # 文档：a3（当前数字格比例）大于 a2*c1 时启动传染
+        return self.current_number_ratio() > (self.initial_number_ratio_a2 * self.config.infection_trigger_c1)
 
     def _apply_conduction(self) -> None:
         if not self._conduction_active(): return
@@ -192,15 +194,15 @@ class DynamicEnvironment:
             if self.rng.random() >= selection_probability:
                 continue
             neighbors = self.neighbors(center)
-            non_empty_neighbors = [coord for coord in neighbors if self.observable_label(coord) != "empty"]
-            n = len(non_empty_neighbors)
+            # 文档：取周围所有格，不区分雷/数字/空白
+            n = len(neighbors)
             if n == 0:
                 continue
             # n 偶数取 n/2，奇数取 (n-1)/2 向上取整（文档：随机二分之 n 或二分之 n-1）
             count = n // 2 if n % 2 == 0 else (n - 1) // 2
             if count <= 0:
                 continue
-            candidates = [center, *non_empty_neighbors]
+            candidates = [center, *neighbors]
             indices = self.rng.choice(len(candidates), size=min(count, len(candidates)), replace=False)
             for index in np.atleast_1d(indices):
                 coord = candidates[int(index)]
