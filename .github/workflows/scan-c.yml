@@ -1,0 +1,29 @@
+name: scan-c
+on:
+  workflow_dispatch:
+    inputs:
+      c1: {description: c1 list, default: "0.5,1.0,1.5,2.0,3.0"}
+      c2: {description: c2 list, default: "0.1,0.2,0.3"}
+      seeds: {description: seeds, default: "20"}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy
+      - name: scan
+        run: python scripts/scan_c.py --c1 "${{ inputs.c1 }}" --c2 "${{ inputs.c2 }}" --seeds ${{ inputs.seeds }} --workers 4 --out c_scan.csv
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs='${{ toJSON(github.event.inputs) }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c-scan
+          path: |
+            c_scan.csv
+            provenance.json
