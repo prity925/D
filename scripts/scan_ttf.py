@@ -47,7 +47,7 @@ def main() -> int:
     ap.add_argument("--b1", type=float, default=0.03)
     ap.add_argument("--c1", type=float, default=2.0)
     ap.add_argument("--c2", type=float, default=0.1)
-    ap.add_argument("--threshold", type=float, default=0.025)
+    ap.add_argument("--threshold", type=float, default=0.03)
     ap.add_argument("--seeds", type=int, default=200)
     ap.add_argument("--start-seed", type=int, default=7)
     ap.add_argument("--steps", type=int, default=3500)
