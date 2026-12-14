@@ -206,11 +206,15 @@ class DynamicEnvironment:
             indices = self.rng.choice(len(candidates), size=min(count, len(candidates)), replace=False)
             for index in np.atleast_1d(indices):
                 coord = candidates[int(index)]
-                # 有增有减，增的期望大于减的
-                if self.rng.random() < 0.7:
-                    delta = self.config.infection_step_h1
+                # 有增有减，增的期望大于减的；模式可换用于隔离实验
+                mode = getattr(self.config, "conduction_mode", "original")
+                if mode == "deterministic_up":
+                    self.rng.random()
+                    delta = 0.4 * self.config.infection_step_h1
+                elif mode == "zero_mean":
+                    delta = self.config.infection_step_h1 if self.rng.random() < 0.5 else -self.config.infection_step_h1
                 else:
-                    delta = -self.config.infection_step_h1
+                    delta = self.config.infection_step_h1 if self.rng.random() < 0.7 else -self.config.infection_step_h1
                 self.heat_conduction[coord] += 1
                 self.b2[coord] = np.clip(self.b2[coord] + delta, 0.0, 1.0)
 
