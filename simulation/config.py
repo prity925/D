@@ -8,8 +8,8 @@ class EnvironmentConfig:
     rows: int = 20
     cols: int = 20
     initial_state_rate_b1: float = 0.03
-    infection_trigger_c1: float = 1.5
-    infection_center_c2: float = 0.2
+    infection_trigger_c1: float = 2.0
+    infection_center_c2: float = 0.1
     infection_step_h1: float = 0.015
     conduction_acceleration_beta: float = 0.0  # 传染概率随雷比例的幂次加速；0 表示关闭
     empty_reveal_min_h2: int = 4
@@ -30,7 +30,7 @@ class CouplingConfig:
 @dataclass(slots=True)
 class AgentConfig:
     cost_exponent: float = 2.0  # 拔雷成本对变异率的幂次（默认二次）
-    ability_threshold_ratio: float = 0.02  # 失能阈值占格子总数的比例
+    ability_threshold_ratio: float = 0.025  # 失能阈值占格子总数的比例（0.025 时初始二项波动不会触发假失能）
     probe_interval_d2: int = 10
     probe_duration_d6: int = 15
     flag_probe_probability_i: float = 0.3

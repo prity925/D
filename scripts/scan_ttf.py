@@ -24,13 +24,13 @@ from simulation.engine import run_simulation  # noqa: E402
 
 
 def run_one(task):
-    h1, seed, steps, b1, c1, c2 = task
+    h1, seed, steps, b1, c1, c2, thr = task
     env = replace(EnvironmentConfig(), initial_state_rate_b1=b1, infection_step_h1=h1,
                   infection_trigger_c1=c1, infection_center_c2=c2)
     sim = SimulationConfig(seed=seed, max_action_steps=steps, snapshot_interval=0, record_history=False)
     result = run_simulation(
         environment_config=env,
-        agent_config=AgentConfig(),
+        agent_config=replace(AgentConfig(), ability_threshold_ratio=thr),
         coupling_config=CouplingConfig(),
         simulation_config=sim,
         capture_snapshots=False,
@@ -45,8 +45,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--h1", default="0.015,0.018,0.022")
     ap.add_argument("--b1", type=float, default=0.03)
-    ap.add_argument("--c1", type=float, default=1.5)
-    ap.add_argument("--c2", type=float, default=0.2)
+    ap.add_argument("--c1", type=float, default=2.0)
+    ap.add_argument("--c2", type=float, default=0.1)
+    ap.add_argument("--threshold", type=float, default=0.025)
     ap.add_argument("--seeds", type=int, default=200)
     ap.add_argument("--start-seed", type=int, default=7)
     ap.add_argument("--steps", type=int, default=3500)
@@ -55,7 +56,7 @@ def main() -> int:
     args = ap.parse_args()
 
     h1_values = [float(x) for x in args.h1.split(",") if x.strip()]
-    tasks = [(h1, seed, args.steps, args.b1, args.c1, args.c2) for h1 in h1_values for seed in range(args.start_seed, args.start_seed + args.seeds)]
+    tasks = [(h1, seed, args.steps, args.b1, args.c1, args.c2, args.threshold) for h1 in h1_values for seed in range(args.start_seed, args.start_seed + args.seeds)]
     print(f"total runs: {len(tasks)}  workers: {args.workers}", flush=True)
 
     rows = []
