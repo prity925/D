@@ -106,7 +106,7 @@ def plot_mutation_gap(
         ("b4", "b4 B 估计波动率", "#1565c0"),
         ("f", "f 预期承受线（动态）", "#087f5b"),
         ("g", "g 真实承受线（动态）", "#6a1b9a"),
-        ("a3", "a3 当前雷比例", "#d97706"),
+        ("a3", "a3 当前数字格比例", "#d97706"),
     ]
     for index, (key, label, color) in enumerate(series):
         axis = axes[index if separate_axes else 0, 0]
