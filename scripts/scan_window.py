@@ -57,7 +57,7 @@ def weibull_k(t, c):
 
     best = None
     k = 0.3
-    while k <= 4.0:
+    while k <= 12.0:
         v = L(k)
         if best is None or v > best[0]:
             best = (v, k)

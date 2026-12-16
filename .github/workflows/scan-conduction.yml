@@ -16,7 +16,13 @@ jobs:
       - run: pip install numpy
       - name: scan
         run: python scripts/scan_conduction.py --c1 "${{ inputs.c1 }}" --c2 "${{ inputs.c2 }}" --seeds ${{ inputs.seeds }} --workers 4 --out conduction.csv
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs='${{ toJSON(github.event.inputs) }}'
       - uses: actions/upload-artifact@v4
         with:
           name: conduction
-          path: conduction.csv
+          path: |
+            conduction.csv
+            provenance.json

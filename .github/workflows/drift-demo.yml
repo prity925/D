@@ -13,9 +13,14 @@ jobs:
       - run: pip install numpy
       - name: self-test on synthetic data
         run: python scripts/drift_eval.py --synthetic --out demo
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs='${{ toJSON(github.event.inputs) }}'
       - uses: actions/upload-artifact@v4
         with:
           name: drift-demo
           path: |
             demo_by_era.csv
             demo_synthetic.csv
+            provenance.json

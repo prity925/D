@@ -22,7 +22,13 @@ jobs:
           python-version: '3.11'
       - run: pip install numpy
       - run: python scripts/scan_b4.py --d2 "${{ inputs.d2 }}" --seeds ${{ inputs.seeds }} --steps ${{ inputs.steps }} --workers 4 --out b4.csv
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs='${{ toJSON(github.event.inputs) }}'
       - uses: actions/upload-artifact@v4
         with:
           name: b4
-          path: b4.csv
+          path: |
+            b4.csv
+            provenance.json
