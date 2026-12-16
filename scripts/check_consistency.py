@@ -117,7 +117,7 @@ def check_numbers():
     check_doc("docs/技术摘要_致AI教授.md", sl_d, "双机制斜率")
     check_doc("docs/技术摘要_致AI教授.md", kd, "双机制 k 范围")
     check_doc("docs/技术摘要_致AI教授.md", ks, "单机制 k 范围")
-    check_doc("docs/技术摘要_致AI教授.md", "0.820", "增长率指数")
+    check_doc("docs/技术摘要_致AI教授.md", "%.3f" % v["growth_eta"], "增长率指数")
     check_doc("docs/技术摘要_致AI教授.md", "%.3f" % v["gas"]["era8_acc"], "第八批准确率")
     check_doc("docs/技术摘要_致AI教授.md", str(v["gas"]["holdout_acc"]), "留出基线准确率")
     check_doc("docs/Technical_Summary_for_AI_Professor.md", sl_d, "双机制斜率")
