@@ -51,3 +51,9 @@ The same seed produces identical results across independent runs.
 ## License
 
 MIT
+
+## Documents and data
+
+- `docs/` — current reports and working documents. `双机制报告.md` is the main report, `单机制报告.md` the historical single-mechanism version, `逻辑推导网.md` the dependency map (which claim rests on which data), `机制说明_代码为准.md` the model mechanics, `研究策略手册.md` the research-practice handbook.
+- `data/` — canonical copies of datasets with provenance; `docs/DATA_REGISTRY.md` registers each run (Run ID, times, parameters, commit, sample counts, key results, and which documents use it).
+- `scripts/analysis/` — local Node analysis scripts (bootstrap intervals, distribution comparison).

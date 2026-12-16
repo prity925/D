@@ -14,6 +14,10 @@ jobs:
       - run: pip install numpy
       - name: run
         run: python scripts/space_events.py --seeds ${{ inputs.seeds }} --workers 4 --out space_events.csv
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs='${{ toJSON(github.event.inputs) }}'
       - uses: actions/upload-artifact@v4
         with:
           name: space-events
