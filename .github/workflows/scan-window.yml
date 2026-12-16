@@ -16,7 +16,13 @@ jobs:
       - run: pip install numpy
       - name: scan
         run: python scripts/scan_window.py --h1 "${{ inputs.h1 }}" --budgets "${{ inputs.budgets }}" --seeds ${{ inputs.seeds }} --workers 4 --out window.csv
+      - name: provenance
+        if: always()
+        run: |
+          python scripts/provenance.py --out provenance.json --script "${{ github.workflow }}" --param inputs='${{ toJSON(github.event.inputs) }}'
       - uses: actions/upload-artifact@v4
         with:
           name: window
-          path: window.csv
+          path: |
+            window.csv
+            provenance.json
