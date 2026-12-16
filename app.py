@@ -28,9 +28,7 @@ def build_environment_config() -> EnvironmentConfig:
     c1 = expression_input("c1 波动传导密度触发阈值", "1.5", key="c1", minimum=1.000001, maximum=10.0)
     c2 = expression_input("c2 传导激活动作选择概率", "0.2", key="c2", minimum=0.0, maximum=1.0)
     h1 = expression_input("h1 单次波动传导步长", "0.015", key="h1", minimum=0.0, maximum=1.0)
-    h2_min = int(st.sidebar.number_input("h2 波及下限", 0, 16, 4, 1))
-    h2_max = int(st.sidebar.number_input("h2 波及上限", 0, 16, 12, 1))
-    return EnvironmentConfig(initial_state_rate_b1=b1, infection_trigger_c1=c1, infection_center_c2=c2, infection_step_h1=h1, empty_reveal_min_h2=h2_min, empty_reveal_max_h2=h2_max)
+    return EnvironmentConfig(initial_state_rate_b1=b1, infection_trigger_c1=c1, infection_center_c2=c2, infection_step_h1=h1)
 
 def build_coupling_config() -> CouplingConfig:
     st.sidebar.subheader("AB 耦合")

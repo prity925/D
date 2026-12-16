@@ -58,6 +58,7 @@ class ConstrainedAgentFinal:
         self.recovery_events = 0
         self.coupling_theta: float = 0.02
         self.theta_spread: float = 0.0
+        self.last_sampled_theta: float = 0.02
 
     @property
     def estimated_mutation(self) -> float:
@@ -129,12 +130,15 @@ class ConstrainedAgentFinal:
         """把耦合配置同步给 B，使 θ（残差）真正进入 B 的策略层。"""
         self.coupling_theta = float(theta)
         self.theta_spread = float(theta_spread)
+        self.last_sampled_theta = float(theta)
 
     def _sample_theta(self) -> float:
         """文档：θ 为残差，每次随机取一个范围内的值；spread 为 0 时退化为常数。"""
         if self.theta_spread <= 0.0:
-            return self.coupling_theta
-        return float(self.rng.uniform(self.coupling_theta - self.theta_spread, self.coupling_theta + self.theta_spread))
+            self.last_sampled_theta = self.coupling_theta
+            return self.last_sampled_theta
+        self.last_sampled_theta = float(self.rng.uniform(self.coupling_theta - self.theta_spread, self.coupling_theta + self.theta_spread))
+        return self.last_sampled_theta
 
     def defuse_cost(self) -> float:
         # 文档：d1 = b3² / b4 * 0.5N（乘 0.5N，不是除），b4 为 B 反推的变异率
@@ -179,8 +183,12 @@ class ConstrainedAgentFinal:
             self.recovery_due_step = self.action_step + max(0, self.config.recovery_delay_d8)
             self.recovery_events += 1
 
+    def estimated_number_ratio(self) -> float:
+        """记忆中数字格（number:*）条目占比，即 f 里的 â3。"""
+        return sum(1 for e in self.memory.values() if e.observed_state.startswith("number:")) / max(1, len(self.memory))
+
     def _calculate_g_and_f(self) -> tuple[float, float]:
-        estimated_a3 = sum(1 for e in self.memory.values() if e.observed_state.startswith("number:")) / max(1, len(self.memory))
+        estimated_a3 = self.estimated_number_ratio()
         estimated_a2 = self.initial_mine_ratio_a1
         f_est = 0.6 * estimated_a3 + 0.4 * self.estimated_mutation_b4
         g_est = 0.5 * estimated_a2 + 0.5 * self.estimated_mutation_b4 + self._sample_theta()

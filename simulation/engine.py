@@ -10,23 +10,23 @@ from simulation.config import AgentConfig, CouplingConfig, EnvironmentConfig, Sc
 from simulation.environment import DynamicEnvironment
 from simulation.models import CellObservation, Coord, IntervalEvent, PlannedAction, SimulationResult
 
-def _expected_f(environment: DynamicEnvironment, coupling: CouplingConfig) -> float:
-    # 依照文档：f = αa3 + βb3（a3 当前雷比例，b3 当前全局变异率）
-    value = (coupling.expected_alpha * environment.mine_ratio() + coupling.expected_beta * environment.global_average_mutation())
+def _expected_f(environment: DynamicEnvironment, agent: ConstrainedAgent, coupling: CouplingConfig) -> float:
+    # 与智能体同一口径：f = α·â3 + β·b4（â3 为记忆中的数字格比例估计，b4 为变异率估计）
+    value = (coupling.expected_alpha * agent.estimated_number_ratio() + coupling.expected_beta * agent.estimated_mutation_b4)
     return float(np.clip(value, 0.0, 1.0))
 
 def _actual_g(environment: DynamicEnvironment, agent: ConstrainedAgent, coupling: CouplingConfig) -> float:
-    # 依照文档：g = γa2 + δb4 + θ（a2 初始数字格比例，b4 B 推演的变异率）
-    value = (coupling.actual_gamma * environment.initial_number_ratio_a2 + coupling.actual_delta * agent.estimated_mutation_b4 + coupling.theta)
+    # 与智能体同一口径：g = γ·a1 + δ·b4 + θ（a1 是智能体用 a2 的代理；θ 取智能体最近抽样的值）
+    value = (coupling.actual_gamma * agent.initial_mine_ratio_a1 + coupling.actual_delta * agent.estimated_mutation_b4 + agent.last_sampled_theta)
     return float(np.clip(value, 0.0, 1.0))
 
 def _comparison(environment: DynamicEnvironment, agent: ConstrainedAgent, coupling: CouplingConfig) -> str:
-    f_value = _expected_f(environment, coupling)
+    f_value = _expected_f(environment, agent, coupling)
     g_value = _actual_g(environment, agent, coupling)
     return "g_lt_f" if g_value < f_value else "g_ge_f"
 
 def _capture_snapshot(*, action: str, environment: DynamicEnvironment, agent: ConstrainedAgent, coupling: CouplingConfig) -> dict[str, Any]:
-    f_value = _expected_f(environment, coupling)
+    f_value = _expected_f(environment, agent, coupling)
     g_value = _actual_g(environment, agent, coupling)
     opened = agent.opened.copy()
     frozen = environment.frozen.copy()
@@ -51,7 +51,7 @@ def _history_row(*, action: str, action_target: Coord | None, action_phase: str,
     target_row = action_target[0] if action_target is not None else None
     target_col = action_target[1] if action_target is not None else None
     b3, b4 = environment.global_average_mutation(), agent.estimated_mutation_b4
-    f_value, g_value = _expected_f(environment, coupling), _actual_g(environment, agent, coupling)
+    f_value, g_value = _expected_f(environment, agent, coupling), _actual_g(environment, agent, coupling)
     a3 = environment.mine_ratio()
     return {
         "action_step": agent.action_step, "environment_tick": environment.elapsed_ticks, "decision_index": agent.decision_index,
@@ -262,7 +262,7 @@ def run_simulation(*, environment_config: EnvironmentConfig, agent_config: Agent
         "a3": environment.mine_ratio(), "initial_number_ratio": environment.initial_number_ratio_a2,
         "final_mine_ratio": environment.mine_ratio(), "final_number_ratio": environment.current_number_ratio(),
         "final_actual_mutation": environment.global_average_mutation(), "final_estimated_mutation": agent.estimated_mutation_b4,
-        "final_f": _expected_f(environment, coupling), "final_actual_pressure": _actual_g(environment, agent, coupling),
+        "final_f": _expected_f(environment, agent, coupling), "final_actual_pressure": _actual_g(environment, agent, coupling),
         "final_g": _actual_g(environment, agent, coupling), "theta": coupling.theta,
         "mutation_gap": agent.estimated_mutation_b4 - environment.global_average_mutation(),
         "defused_mines": agent.defused_mines, "failed_defuses": agent.failed_defuses, "disable_events": agent.overload_events,
@@ -280,7 +280,7 @@ def run_simulation(*, environment_config: EnvironmentConfig, agent_config: Agent
         "parameter_profile": {
             "b1": environment_config.initial_state_rate_b1, "a1": environment.initial_mine_ratio_a1,
             "c1": environment_config.infection_trigger_c1, "c2": environment_config.infection_center_c2,
-            "h1": environment_config.infection_step_h1, "mutation_feedback_rate": environment_config.mutation_feedback_rate,
+            "h1": environment_config.infection_step_h1,
             "probe_estimate_window": agent_config.probe_estimate_window, "theta": coupling.theta,
             "alpha": coupling.expected_alpha, "beta": coupling.expected_beta,
             "gamma": coupling.actual_gamma, "delta": coupling.actual_delta,

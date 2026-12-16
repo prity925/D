@@ -13,9 +13,6 @@ class EnvironmentConfig:
     infection_step_h1: float = 0.015
     conduction_acceleration_beta: float = 0.0  # 传染概率随雷比例的幂次加速；0 表示关闭
     conduction_mode: str = "original"  # original: 0.7增0.3减 | deterministic_up: 每次 +0.4h1 | zero_mean: 0.5增0.5减
-    empty_reveal_min_h2: int = 4
-    empty_reveal_max_h2: int = 12
-    mutation_feedback_rate: float = 0.2
     def __post_init__(self) -> None: pass
 
 @dataclass(slots=True)
@@ -52,8 +49,6 @@ class AgentConfig:
     probe_estimate_window: int = 32
     @property
     def N(self) -> int: return 400
-    @property
-    def disable_threshold(self) -> float: return self.N * 0.02
     def __post_init__(self) -> None: pass
 
 @dataclass(slots=True)
