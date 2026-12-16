@@ -27,6 +27,13 @@ def read_ttf(name):
         return [(float(a), int(b), int(c), int(d)) for a, b, c, d in r]
 
 
+def read_window(name):
+    with open(DATA / name, newline="", encoding="utf-8") as f:
+        r = csv.reader(f)
+        next(r)
+        return [(float(a), int(b), int(c), int(d), int(e)) for a, b, c, d, e in r]
+
+
 def weibull_k(t, c):
     nu = sum(1 for x in c if not x)
     if nu < 5:
@@ -128,13 +135,13 @@ def build():
     single["run"] = "49276007789"
 
     # window scan
-    wr = read_ttf("49775084851_window.csv")
+    wr = read_window("49775084851_window.csv")
     window = {}
     for h in (0.001, 0.015, 0.1):
         for b in (2000, 5000, 10000):
             g = [r for r in wr if abs(r[0] - h) < 1e-12 and r[1] == b]
-            t = [r[2] for r in g]
-            c = [r[3] for r in g]
+            t = [r[3] for r in g]
+            c = [r[4] for r in g]
             done = [x for x, cc in zip(t, c) if not cc]
             window["%g/%d" % (h, b)] = {
                 "n": len(g),
