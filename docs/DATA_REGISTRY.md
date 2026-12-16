@@ -8,7 +8,7 @@
 - 时间均为 UTC+8（北京），来自 GitHub Actions 的 created_at / updated_at（UTC 源数据 +8h）。
 - 未记录项直接写“未记录”，不推测。
 - **唯一数值源**：关键数字汇总在 `data/derived/values.json`（由 `scripts/build_values.py` 从本登记数据重算生成）；校验见 `scripts/check_consistency.py` 与 `.github/workflows/consistency.yml`。
-- **登记文件版本**：v2026-12-16.3；**最后更新**：2026-12-16 19:45（UTC+8）；仓库副本见 `docs/DATA_REGISTRY.md`；本版登记内容对应仓库提交 1ae5488（之后如有维护提交，以 git log 为准）。
+- **登记文件版本**：v2026-12-16.4；**最后更新**：2026-12-16 20:46（UTC+8）；仓库副本见 `docs/DATA_REGISTRY.md`；本版登记内容对应仓库提交见 git log。
 
 ## 一、当前运行登记（按 Run ID）
 
@@ -353,7 +353,7 @@
 | 49102476294 检测延迟 | 双机制报告 11.3 |
 | 49083872258 公平留出基线 | 双机制报告 第十一章、摘要；技术摘要（中/英）第 5 条；单机制报告 第九章（历史） |
 | 49083324160 监测序列 | 双机制报告 11.1；技术摘要第八条；单机制报告 9.1（历史） |
-| sdss_batches.csv | 双机制报告 11.2（见“未记录”一节：生成方式未记录） |
+| sdss_batches.csv | 双机制报告 11.2（见“未记录”一节：生成方式未记录；Data Release 与测光校准版本未记录） |
 
 同源但未收入 `data/` 的文件：`_win/…`（旧窗口，原路径保留）、`_fresh/ttf.csv`（旧主数据）、`_t03*/…`（阈值测试中间数据）、`ttf_pooled.csv` 等历史数据。
 
@@ -429,7 +429,7 @@
 ## 五、未记录 / 未知项（不推测）
 
 - 多数 12-14 及之前的 scan-ttf 运行：artifact 中无 provenance.json（当时 workflow 只有上传清单、没有生成 provenance 的步骤；已在 2026-12-16 的 commit d19d729 补上）。因此这些运行的 **numpy 版本、精确环境未记录**。
-- `sdss_batches.csv`：来源 run、生成脚本与时间未记录（本地整理）；`sdss_order.json` 同。
+- `sdss_batches.csv`：来源 run、生成脚本与时间未记录（本地整理）；Data Release 与测光校准版本未记录；`sdss_order.json` 同。
 - 旧主数据（`_fresh/ttf.csv`、`_t03*` 等）：生成 run 与提交未核对，属历史。
 - 消融/早期数据（`_chk`、`_du`、`_dualt`、`_nt` 等）：未逐一登记，暂标“历史、未核对”。
 - `_gas*` 旧目录（gas_by_era、gas_pred）：被 `_m2` / `_b2` 取代，未登记。
