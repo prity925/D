@@ -25,8 +25,8 @@ def expression_input(label: str, default: str, *, key: str, minimum: float | Non
 def build_environment_config() -> EnvironmentConfig:
     st.sidebar.subheader("系统 A")
     b1 = expression_input("b1 初始全局场波动率", "0.03", key="b1", minimum=0.0, maximum=1.0)
-    c1 = expression_input("c1 波动传导密度触发阈值", "1.5", key="c1", minimum=1.000001, maximum=10.0)
-    c2 = expression_input("c2 传导激活动作选择概率", "0.2", key="c2", minimum=0.0, maximum=1.0)
+    c1 = expression_input("c1 波动传导密度触发阈值", "2.0", key="c1", minimum=1.000001, maximum=10.0)
+    c2 = expression_input("c2 传导激活动作选择概率", "0.1", key="c2", minimum=0.0, maximum=1.0)
     h1 = expression_input("h1 单次波动传导步长", "0.015", key="h1", minimum=0.0, maximum=1.0)
     return EnvironmentConfig(initial_state_rate_b1=b1, infection_trigger_c1=c1, infection_center_c2=c2, infection_step_h1=h1)
 
