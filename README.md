@@ -18,16 +18,14 @@ probability.
 
 Full technical report available on request.
 
-## Roles
+## Roles and acknowledgments
 
-- **Research design, theoretical framing, experimental design, analysis:** Xiong Siqi
-- **Code implementation:** developed with the assistance of an engineering PhD student
-  (GitHub: @Noah0932), who reviewed and revised the simulation code.
+- **Research question, model design, theoretical framing, mechanism corrections, experimental design, analysis, and writing:** Xiong Siqi
+- **Initial code framework:** an early version of the simulation code was implemented with the assistance of @Noah0932; the author subsequently revised and rewrote the core mechanisms.
 
-The independence statement submitted with my university applications refers to the
-research itself — the question, the model, the experiments, and the interpretation —
-not to every line of code. This section exists to make that split visible rather than
-implicit.
+The author thanks @Noah0932 for the early implementation assistance. This work is single-authored; all mechanisms, experiments, analyses, and conclusions are the author's responsibility.
+
+The independence statement submitted with my university applications refers to the research itself — the question, the model, the experiments, and the interpretation — not to every line of code. This paragraph is kept to make that split visible rather than implicit.
 
 ## Structure
 
